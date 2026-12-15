@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { ComposableMap, Geography, Geographies } from 'react-simple-maps';
 import land from 'world-atlas/countries-110m.json';
 import { COUNTRY_LABELS as names } from '../data/homeOptions';
@@ -6,7 +6,7 @@ import { getCharacterImage } from '../utils/characterImages';
 
 const points = {
   US:[840,-99,39], BR:[76,-51,-12], GB:[826,-2,54], EG:[818,30,27],
-  CN:[156,104,35], KR:[410,127,37,0,-40], JP:[392,138,36,46,16],
+  CN:[156,98,35], KR:[410,127,37,0,-62], JP:[392,138,36,52,12],
   ID:[360,116,-3], AU:[36,134,-26]
 };
 const keys=Object.keys(points);
@@ -23,10 +23,10 @@ export default function WorldMap({pair,choose}){
         {({geographies})=>geographies.filter(geo=>Number(geo.id)!==10).map(geo=>{
           const code=keys.find(c=>points[c][0]===Number(geo.id));
           const idx=pair.indexOf(code);
-          const fill=idx===0?'#2452f6':idx===1?'#ff714a':code?'#a5c3ff':'#f9fcff';
-          return <Geography key={geo.rsmKey} geography={geo} stroke="#bddae9" strokeWidth={0.9}
+          const fill=idx===0?'#ff8353':idx===1?'#ffbf44':code?'#9cd89f':'#eff1ce';
+          return <Geography key={geo.rsmKey} geography={geo} stroke="#fbfcf5" strokeWidth={0.9}
             tabIndex={-1} fill={fill} onClick={code?()=>choose(code):undefined}
-            style={{default:{outline:'none'},hover:{outline:'none',cursor:code?'pointer':'default',fill:code?'#6b90ff':fill},pressed:{outline:'none'}}}/>;
+            style={{default:{outline:'none'},hover:{outline:'none',cursor:code?'pointer':'default',fill:code?'#f2be91':fill},pressed:{outline:'none'}}}/>;
         })}
       </Geographies>
       {b && <path className="arc" d={`M${a} Q${(a[0]+b[0])/2} ${Math.max(6,Math.min(a[1],b[1])-165)} ${b}`} />}

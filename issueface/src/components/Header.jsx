@@ -1,12 +1,12 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Orbit } from 'lucide-react';
+import { Earth } from 'lucide-react';
 import './character.css';
 import './atlas.css';
 
 export default function Header(){
   return <header className="face-nav">
-    <Link to="/" className="face-logo"><Orbit size={36} strokeWidth={2.3}/>IssueFace</Link>
+    <Link to="/" className="face-logo"><Earth size={36} strokeWidth={2.3}/>IssueFace</Link>
     <nav>
       <NavLink to="/">세계 지도</NavLink>
       <NavLink to="/history">분석 기록</NavLink>

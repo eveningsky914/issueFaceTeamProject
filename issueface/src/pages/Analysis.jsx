@@ -1,4 +1,4 @@
-﻿import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
 import {ArrowLeft, ArrowUpRight} from 'lucide-react';
 import Header from '../components/Header';
@@ -53,7 +53,7 @@ export default function Analysis(){
     <Link className="face-back" to={valid ? '/?'+params : '/'}><ArrowLeft size={17}/> 다시 비교하기</Link>
     {!valid ? '나라와 이슈를 다시 선택해 주세요.' : error || (!result ? '분석 중…' :
     <div className="face-result">
-      <h1>{topic}</h1><div className="face-note">{comparison(result)}</div>
+      <strong>뉴스 탐험 결과</strong><h1>{topic}</h1><div className="face-note">{comparison(result)}</div>
       <div className="face-grid">
         {[country1,country2].map((code,i)=>{
           const data=result['country'+(i+1)];
@@ -61,7 +61,7 @@ export default function Analysis(){
           return <section key={code} className={'face-card '+(score<0?'cool':'warm')}>
             <div className="face-banner">
               <img src={getCharacterImage(code,score)} alt=""/>
-              <div><Link to={'/country/'+code}>{names[code]} 배경 보기 <ArrowUpRight size={16}/></Link>
+              <div><h3>{names[code]}</h3><Link to={'/country/'+code}>국가 배경 보기 <ArrowUpRight size={16}/></Link>
               <h2>{data.sentiment || '자료 부족'}</h2>
               {data.hasData ? <Score value={score}/> : <b>—</b>}</div>
             </div>
