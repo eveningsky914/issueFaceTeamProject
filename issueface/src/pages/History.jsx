@@ -1,146 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+﻿import React,{useState} from 'react';
+import {Link,useNavigate} from 'react-router-dom';
+import {ArrowRight,Trash2} from 'lucide-react';
 import Header from '../components/Header';
-import { clearHistory, getHistory, removeHistory } from '../utils/historyStorage';
+import {getHistory,removeHistory,clearHistory} from '../utils/historyStorage';
+import {getCharacterImage} from '../utils/characterImages';
+import './library.css';
 
-function formatTone(tone) {
-  if (tone === null || tone === undefined) return '-';
-  const value = Number(tone);
-  if (Number.isNaN(value)) return '-';
-  return value > 0 ? `+${value}` : `${value}`;
-}
-
-function formatDate(value) {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleString('ko-KR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
-function HistoryCard({ item, onDelete, onReplay }) {
-  return (
-    <article className="card p-5">
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <div>
-          <div className="flex items-baseline gap-3">
-            <h2 className="font-display text-xl font-bold text-ink">"{item.topic}"</h2>
-            <span className="font-mono text-xs text-muted">{formatDate(item.savedAt)}</span>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => onDelete(item.id)}
-          className="text-muted hover:text-accent text-xl leading-none"
-          aria-label="히스토리 삭제"
-        >
-          ×
-        </button>
-      </div>
-
-      <div className="flex items-end gap-5 mb-4">
-        <div>
-          <p className="text-xs text-muted font-body mb-1">{item.country1Name || item.country1}</p>
-          <p className="font-mono text-lg font-bold text-ink">
-            {item.country1}
-            <span className="ml-3 text-accent">{formatTone(item.tone1)}</span>
-          </p>
-        </div>
-        <span className="font-mono text-sm text-muted mb-1">vs</span>
-        <div>
-          <p className="text-xs text-muted font-body mb-1">{item.country2Name || item.country2}</p>
-          <p className="font-mono text-lg font-bold text-ink">
-            {item.country2}
-            <span className="ml-3 text-navy">{formatTone(item.tone2)}</span>
-          </p>
-        </div>
-      </div>
-
-      <p className="text-sm font-body text-muted leading-relaxed mb-4">{item.summary}</p>
-
-      <div className="border-t border-border pt-4">
-        <button
-          type="button"
-          onClick={() => onReplay(item)}
-          className="w-full btn-primary"
-        >
-          다시 분석하기
-        </button>
-      </div>
-    </article>
-  );
-}
-
-function History() {
-  const navigate = useNavigate();
-  const [items, setItems] = useState([]);
-
-  useEffect(() => {
-    setItems(getHistory());
-  }, []);
-
-  const handleDelete = (id) => {
-    setItems(removeHistory(id));
-  };
-
-  const handleClear = () => {
-    setItems(clearHistory());
-  };
-
-  const handleReplay = (item) => {
-    navigate(`/analysis?country1=${item.country1}&country2=${item.country2}&topic=${encodeURIComponent(item.topic)}`);
-  };
-
-  return (
-    <div className="min-h-screen bg-cream flex flex-col">
-      <Header />
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-10">
-        <div className="flex items-start justify-between gap-4 mb-8">
-          <div>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="text-sm font-body text-muted hover:text-ink mb-5 transition-colors"
-            >
-              ← 홈으로
-            </button>
-            <h1 className="font-display text-4xl font-bold text-ink">분석 히스토리</h1>
-            <p className="font-body text-sm text-muted mt-2">최근 분석한 결과 {items.length}건</p>
-          </div>
-          <button
-            type="button"
-            onClick={handleClear}
-            disabled={items.length === 0}
-            className="btn-secondary text-sm disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            전체 삭제
-          </button>
-        </div>
-
-        {items.length === 0 ? (
-          <div className="card p-10 text-center">
-            <p className="font-body text-muted">아직 분석 기록이 없습니다.</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {items.map((item) => (
-              <HistoryCard
-                key={item.id}
-                item={item}
-                onDelete={handleDelete}
-                onReplay={handleReplay}
-              />
-            ))}
-          </div>
-        )}
-      </main>
+export default function History(){
+  const [items,setItems]=useState(getHistory);
+  const navigate=useNavigate();
+  return <><Header/><main className="face-app library">
+    <div className="book-title"><h1>분석 기록</h1>
+      {!!items.length && <button onClick={()=>{if(window.confirm('이 브라우저의 분석 기록을 모두 삭제할까요?'))setItems(clearHistory());}}>전체 삭제</button>}
     </div>
-  );
+    <p>이 브라우저에서 비교한 최근 이슈를 최대 20개까지 보관해요.</p>
+    {!items.length && <div className="empty"><h2>아직 분석 기록이 없어요</h2><Link className="go" to="/">첫 이슈 비교하기 <ArrowRight size={18}/></Link></div>}
+    {items.map(item=><article className="record" key={item.id}>
+      {[1,2].map(n=><img key={n} src={getCharacterImage(item['country'+n],item['tone'+n])} alt="" />)}
+      <div><small>{new Date(item.savedAt).toLocaleDateString('ko-KR')} {item.mock && ' · 예시 데이터'}</small>
+      <h2>{item.topic}</h2>
+      <p>{[1,2].map(n=>item['country'+n+'Name']+' '+(item['tone'+n]?.toFixed(2)??'—')).join('　/　')}</p></div>
+      <button className="go" onClick={()=>navigate('/analysis?'+new URLSearchParams({country1:item.country1,country2:item.country2,keyword:item.topic}))}>다시 분석 <ArrowRight size={17}/></button>
+      <button aria-label="삭제" onClick={()=>setItems(removeHistory(item.id))}><Trash2 size={20}/></button>
+    </article>)}
+  </main></>;
 }
-
-export default History;

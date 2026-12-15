@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+﻿import { useEffect, useRef } from 'react';
 import { addHistory, makeCountryPairKey } from '../utils/historyStorage';
 
 function useAnalysisHistorySaver(result, loading) {
@@ -13,6 +13,7 @@ function useAnalysisHistorySaver(result, loading) {
     savedHistoryId.current = id;
 
     addHistory({
+      mock: process.env.REACT_APP_USE_MOCK !== 'false',
       id,
       countryPairKey,
       country1: result.country1Code,
@@ -29,3 +30,4 @@ function useAnalysisHistorySaver(result, loading) {
 }
 
 export default useAnalysisHistorySaver;
+
