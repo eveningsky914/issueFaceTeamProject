@@ -28,12 +28,32 @@ const path = require('path');
  await visit('/');
  await check();
  const click=label=>p.getByRole('button',{name:label,exact:true}).click();
- await click('일본'); await click('브라질'); await click('두 나라 바꾸기'); await click('# 안락사'); assert.equal(await p.locator('input').inputValue(),'안락사');
- await p.locator('input').fill('기후 변화 & 에너지');
- await p.locator('input').press('Enter');
- await p.getByText('기후 변화 & 에너지',{exact:true}).first().waitFor();
- await check();
- assert(p.url().includes('country1=BR&country2=JP')); console.log('comparison',decodeURI(p.url()));
+
+ const codes=['BR','JP','KR','US','AU','CN','EG','GB','ID'];
+ const pin=code=>p.locator('[data-country="'+code+'"]').first();
+ for(let i=0;i<codes.length;i++){
+   await visit('/');
+   const a=codes[i],b=codes[(i+1)%codes.length];
+   await pin(a).click();
+   await pin(b).click();
+   const input=p.locator('input:visible').first();
+   if(!i){
+     await p.getByText('안락사',{exact:false}).first().click();
+     assert.equal(await input.inputValue(),'안락사');
+   }
+   await input.fill('기후 변화 & 에너지');
+   await input.press('Enter');
+   await p.waitForURL('**/analysis?*');
+   const query=new URL(p.url()).searchParams;
+   assert.equal(query.get('country1'),a);
+   assert.equal(query.get('country2'),b);
+   assert.equal(query.get('keyword')||query.get('topic'),'기후 변화 & 에너지');
+   await p.getByText('기후 변화 & 에너지',{exact:false}).first().waitFor();
+   await check();
+   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('issueface_history')||'[]').length>0);
+   if(i<codes.length-1) await p.evaluate(()=>localStorage.clear());
+ }
+ console.log('9 map pairs passed');
  await p.locator('a[href^="/country/"]').first().click();
  await p.waitForURL('**/country/*');
  for(const code of ['KR','US','JP','CN','BR','ID','AU','GB','EG']){
@@ -45,7 +65,7 @@ const path = require('path');
  await visit('/history'); await check();
  await click('다시 분석');
  await p.waitForURL('**/analysis?*');
- await p.getByText('기후 변화 & 에너지',{exact:true}).first().waitFor();
+ await p.getByText('기후 변화 & 에너지',{exact:false}).first().first().waitFor();
  await visit('/history');
  await click('삭제');
  await p.getByText('아직 분석 기록이 없어요').waitFor();

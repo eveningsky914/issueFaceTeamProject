@@ -29,3 +29,8 @@
 .record h2 {margin:5px 0}
 .empty {margin:30px auto;display:grid;justify-items:center;gap:25px;background:#f7f8fc;border-radius:24px;padding:90px}
 @media(prefers-reduced-motion:reduce){.library *{animation:none!important;transition:none!important}}
+.library .profile {background:linear-gradient(110deg,#d6effe,#edf7ff 58%,#ffddc5)}
+.library strong {color:#1d4af1}
+.library .others a:hover,.library .reading,.library .guide section {background:#edf7ff}
+.library .go:hover {background:#123abe}
+.library .profile,.library .record{border-radius:24px}
