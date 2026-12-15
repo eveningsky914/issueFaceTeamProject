@@ -1,41 +1,16 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import UsageModal from './UsageModal';
+import React from 'react';
+import { NavLink, Link } from 'react-router-dom';
+import { Smile, History, Info } from 'lucide-react';
+import './character.css';
 
-function Header() {
-  const [showUsage, setShowUsage] = useState(false);
-
-  return (
-    <>
-      <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-cream/90 backdrop-blur-sm sticky top-0 z-50">
-        <Link to="/" className="font-display font-bold text-xl tracking-tight text-ink hover:text-accent transition-colors">
-          IssueFace
-        </Link>
-        <nav className="flex items-center gap-3">
-          <Link
-            to="/intro"
-            className="font-body text-sm font-medium text-muted hover:text-ink transition-colors px-3 py-1.5"
-          >
-            소개
-          </Link>
-          <Link
-            to="/history"
-            className="font-body text-sm font-medium text-muted hover:text-ink transition-colors px-3 py-1.5"
-          >
-            히스토리
-          </Link>
-          <button
-            onClick={() => setShowUsage(true)}
-            className="btn-secondary text-sm"
-          >
-            사용법
-          </button>
-        </nav>
-      </header>
-
-      {showUsage && <UsageModal onClose={() => setShowUsage(false)} />}
-    </>
-  );
+export default function Header() {
+  return <header className="face-nav">
+    <Link to="/" className="face-logo"><Smile size={35} strokeWidth={2.6}/>IssueFace</Link>
+    <nav>
+      <NavLink to="/">이슈 비교</NavLink>
+      <NavLink to="/history"><History size={17}/>분석 기록</NavLink>
+      <NavLink to="/intro"><Info size={17}/>서비스 소개</NavLink>
+    </nav>
+    {process.env.REACT_APP_USE_MOCK !== 'false' && <small>예시 데이터</small>}
+  </header>;
 }
-
-export default Header;
