@@ -70,4 +70,12 @@ body {background:white;color:#18203a;--violet:#6244eb}
 @keyframes appear {from{opacity:0;transform:translateY(45%)}70%{transform:translateY(-2%)}}
 @keyframes slide {from{left:50%}}
 @keyframes twinkle {to{transform:rotate(45deg) scale(.75)}}
-@media(prefers-reduced-motion:reduce){.face-app *{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.face-app *{animation:none!important;transition:none!important}}.face-pair span {color:#646d84;font-size:14px;font-weight:550;margin-right:7px}
+.face-pair button[aria-pressed=true] {background:var(--violet);color:white}
+.face-result h1 {max-width:900px;margin-inline:auto;text-wrap:balance;word-break:keep-all}
+.face-banner b {font-variant-numeric:tabular-nums}
+.face-input input {min-width:0}
+.face-side b {white-space:nowrap}
+.face-meter span {animation-timing-function:cubic-bezier(.33,1,.68,1)}
+@media(max-width:1050px){.face-row,.face-pair{flex-wrap:wrap}.face-pair span{font-size:13px}}
+@media(max-height:780px){.face-row,.face-app form{margin-top:18px}.face-nav{height:65px}}

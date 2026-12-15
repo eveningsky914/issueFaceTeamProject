@@ -1,14 +1,19 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, ArrowLeftRight, Check, Search, Sparkle } from 'lucide-react';
 import Header from '../components/Header';
 import { COUNTRY_LABELS as names, TOPICS } from '../data/homeOptions';
 import { getCharacterImage } from '../utils/characterImages';
 
 export default function Home() {
-  const [pair, setPair] = useState(['KR','US']);
+  const [params, setParams] = useSearchParams();
+  const initial = [params.get('country1'), params.get('country2')];
+  const [pair, setPair] = useState(
+    initial.every(code => Object.keys(names).includes(code)) && initial[0] !== initial[1]
+      ? initial : ['KR','US']
+  );
   const [slot, setSlot] = useState(0);
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState((params.get('keyword') || params.get('topic') || '').slice(0,80));
   const navigate = useNavigate();
   function choose(code) {
     if (pair.includes(code)) return setSlot(pair.indexOf(code));
@@ -22,6 +27,7 @@ export default function Home() {
       country1: pair[0], country2: pair[1], keyword: topic.trim(),
       topicId: TOPICS.find(t => t.label === topic.trim())?.id || ''
     });
+    setParams(params, { replace:true });
     navigate('/analysis?' + params);
   }
   return <>
@@ -30,7 +36,7 @@ export default function Home() {
       <section className="face-hero">
         {pair.map((code, index) => <Link key={code} className={'face-side side'+index} to={'/country/'+code}>
           <img src={getCharacterImage(code,1)} alt=""/>
-          <b>{names[code]} <ArrowUpRight size={16}/></b>
+          <b>{names[code]} 배경 보기 <ArrowUpRight size={16}/></b>
         </Link>)}
         <Sparkle className="star one" size={38}/><Sparkle className="star two" size={24}/>
         <div className="face-copy">
@@ -41,9 +47,10 @@ export default function Home() {
       <div className="face-row">
         <h2><i>1</i>비교할 나라를 골라주세요</h2>
         <div className="face-pair">
-          <button aria-pressed={slot===0} onClick={()=>setSlot(0)}>{names[pair[0]]}</button>
+          <span aria-live="polite">아래에서 {slot===0 ? '첫 번째' : '두 번째'} 나라를 바꿀 수 있어요</span>
+          <button aria-pressed={slot===0} onClick={()=>setSlot(0)}>첫 번째 · {names[pair[0]]}</button>
           <button aria-label="두 나라 바꾸기" onClick={()=>setPair([...pair].reverse())}><ArrowLeftRight size={18}/></button>
-          <button aria-pressed={slot===1} onClick={()=>setSlot(1)}>{names[pair[1]]}</button>
+          <button aria-pressed={slot===1} onClick={()=>setSlot(1)}>두 번째 · {names[pair[1]]}</button>
         </div>
       </div>
       <div className="face-list">
