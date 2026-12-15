@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+﻿import React, {useEffect, useRef, useState} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
 import {ArrowLeft, ArrowUpRight} from 'lucide-react';
 import Header from '../components/Header';
@@ -49,11 +49,11 @@ export default function Analysis(){
     analyze({country1,country2, topic,topicId:params.get('topicId'),country1Name:names[country1],country2Name:names[country2]});
   },[params,valid,country1,country2,topic,analyze]);
   useAnalysisHistorySaver(result, loading);
-  return <><Header/><main className="face-app">
+  return <><Header/><main className="face-app briefing">
     <Link className="face-back" to={valid ? '/?'+params : '/'}><ArrowLeft size={17}/> 다시 비교하기</Link>
     {!valid ? '나라와 이슈를 다시 선택해 주세요.' : error || (!result ? '분석 중…' :
     <div className="face-result">
-      <p>두 나라의 보도 논조</p><h1>{topic}</h1>
+      <h1>{topic}</h1><div className="face-note">{comparison(result)}</div>
       <div className="face-grid">
         {[country1,country2].map((code,i)=>{
           const data=result['country'+(i+1)];
@@ -66,17 +66,17 @@ export default function Analysis(){
               {data.hasData ? <Score value={score}/> : <b>—</b>}</div>
             </div>
             <article>
-              <h2>논조 점수 <small>기사 {data.articleCount}건</small></h2>
+              <h2>보도 논조 <small>기사 {data.articleCount}건</small></h2>
               <div className="face-meter">{data.hasData && <span style={{left:(score+1)*50+'%'}}/>}</div>
               <div className="face-scale"><span>부정 −1</span><span>중립 0</span><span>긍정 +1</span></div>
-              <details><summary>분석 기사 보기</summary>
-                {data.allArticles.map((a,j)=><p key={j}>{a.url?<a href={a.url}>{a.title}</a>:a.title}</p>)}
+              <details><summary>기사별 논조 보기</summary>
+                {data.allArticles.map((a,j)=><p key={j}><b>{a.toneScore.toFixed(2)}</b>　{a.url?<a href={a.url}>{a.title}</a>:a.title}</p>)}
               </details>
             </article>
           </section>
         })}
       </div>
-      <div className="face-note">{comparison(result)}</div>
+
     </div>)}
   </main></>;
 }
