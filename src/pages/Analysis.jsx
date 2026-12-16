@@ -73,8 +73,8 @@ export default function Analysis(){
             </div>
             <article>
               <h2>보도 논조 {data.failure!=='news' && <small>기사 {data.articleCount}건</small>}</h2>
-              {data.failure ? <p className="failure-note">감정 점수가 없어 논조를 표시할 수 없어요.</p> : <><div className="face-meter">{data.hasData && <span style={{left:(score+1)*50+'%'}}/>}</div>
-              <div className="face-scale"><span>부정 −1</span><span>중립 0</span><span>긍정 +1</span></div></>}
+              {data.failure ? <p className="failure-note">감정 점수가 없어 논조를 표시할 수 없어요.</p> : <><div className="face-meter">{data.hasData && <span style={{left:(score+5)*10+'%'}}/>}</div>
+              <div className="face-scale"><span>부정 −5</span><span>중립 0</span><span>긍정 +5</span></div></>}
               {!data.failure && data.allArticles.some(a=>a.toneScore===null) && <p>분석에 성공한 기사 {data.allArticles.filter(a=>a.toneScore!==null).length}건만 점수에 반영했어요.</p>}
               <Coverage data={data}/>
             </article>

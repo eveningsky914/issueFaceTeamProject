@@ -1,8 +1,8 @@
 import { extractKeyPhrases } from './keyPhraseExtractor';
 
 function getSentimentLabel(tone) {
-  if (tone <= -0.3) return '부정적';
-  if (tone >= 0.3) return '긍정적';
+  if (tone <= -1.5) return '부정적';
+  if (tone >= 1.5) return '긍정적';
   return '중립적';
 }
 
@@ -32,7 +32,7 @@ function buildComparison(c1, c2, t1, t2, topic, has1, has2) {
   if (!has2) return `${c1} 관련 "${topic}" 뉴스만 수집되었습니다.`;
 
   const diff = Math.abs(t1 - t2).toFixed(2);
-  if (Number(diff) < 0.3) return `${c1}과 ${c2} 모두 "${topic}"에 대해 유사한 논조를 보입니다.`;
+  if (Number(diff) < 1.5) return `${c1}과 ${c2} 모두 "${topic}"에 대해 유사한 논조를 보입니다.`;
 
   const more = t1 > t2 ? c1 : c2;
   const less = t1 > t2 ? c2 : c1;
@@ -41,8 +41,7 @@ function buildComparison(c1, c2, t1, t2, topic, has1, has2) {
 
 function normalizeScore(value) {
   if (!Number.isFinite(value)) return null;
-  const scale = process.env.REACT_APP_USE_MOCK === 'false' ? 5 : 1;
-  return Math.max(-1, Math.min(1, value / scale));
+  return Math.max(-5, Math.min(5, value));
 }
 
 function adaptCountryResult(apiCountry, fallbackName, topic) {

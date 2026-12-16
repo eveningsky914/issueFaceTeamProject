@@ -153,8 +153,8 @@ function toToneScore(score) {
 }
 
 function getToneType(toneScore) {
-  if (toneScore >= 0.3) return 'positive';
-  if (toneScore <= -0.3) return 'negative';
+  if (toneScore >= 1.5) return 'positive';
+  if (toneScore <= -1.5) return 'negative';
   return 'neutral';
 }
 

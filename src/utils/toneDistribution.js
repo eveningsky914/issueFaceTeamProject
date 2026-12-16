@@ -1,7 +1,7 @@
 export function getToneDistribution(articles = []) {
   const total = articles.length;
-  const pos = articles.filter((article) => article.toneScore >= 0.3).length;
-  const neg = articles.filter((article) => article.toneScore <= -0.3).length;
+  const pos = articles.filter((article) => article.toneScore >= 1.5).length;
+  const neg = articles.filter((article) => article.toneScore <= -1.5).length;
   const neu = total - pos - neg;
 
   return {

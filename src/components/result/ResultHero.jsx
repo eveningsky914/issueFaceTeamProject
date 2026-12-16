@@ -2,8 +2,8 @@ import React from 'react';
 import { getInteractionImage } from '../../utils/interactionImages';
 
 function getDiffColorClass(value) {
-  if (value >= 0.3) return 'text-green-800';
-  if (value <= -0.3) return 'text-accent';
+  if (value >= 1.5) return 'text-green-800';
+  if (value <= -1.5) return 'text-accent';
   return 'text-navy';
 }
 

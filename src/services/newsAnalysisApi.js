@@ -4,7 +4,7 @@ export async function analyzeNews(payload) {
   if (process.env.REACT_APP_USE_MOCK !== "false") {
     const sample = code => {
       const positive = ["KR","JP","BR","GB","AU"].includes(code.toUpperCase());
-      const scores = positive ? [0.8,0.6,0.4,0.1,-0.3] : [-0.8,-0.8,-0.6,0.1,0.4];
+      const scores = positive ? [4,3,2,0.5,-1.5] : [-4,-4,-3,0.5,2];
       const titles = !positive ? ["비용 부담에 커지는 우려","합의 지연에 불만 확산","현장 대응에 한계 지적","주요 쟁점 정리","후속 대책에 기대"] : ["협력 방안에 대한 기대", "새로운 정책에 호평", "지역 사회의 환영", "주요 쟁점 정리", "남은 과제에 우려"];
       const keywords = positive ? ['협력','정책','지역 사회'] : ['비용 부담','합의 지연','현장 대응'];
       const descriptions = positive ? [
@@ -22,7 +22,7 @@ export async function analyzeNews(payload) {
       ];
       return {
         topKeywords: keywords,
-        toneScore: positive ? 0.32 : -0.34,
+        toneScore: scores.reduce((sum, score) => sum + score, 0) / scores.length,
         articles: scores.map((toneScore,i) => ({ title: "[예시] " + payload.keyword + " · " + titles[i], description:descriptions[i], toneScore, url: "" }))
       };
     };

@@ -13,6 +13,7 @@ function useAnalysisHistorySaver(result, loading) {
     savedHistoryId.current = id;
 
     addHistory({
+      toneScale: 5,
       mock: process.env.REACT_APP_USE_MOCK !== 'false',
       id,
       countryPairKey,

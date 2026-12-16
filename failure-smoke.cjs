@@ -44,7 +44,7 @@ const server = app.listen(0,'127.0.0.1', async ()=>{
     assert.equal(await failed.count(),1);
     assert.equal(await cards.last().locator('.face-banner img:not(.news-flag)').count(),0);
     assert.equal(await cards.last().locator('.face-meter').count(),0);
-    assert.match(await cards.first().innerText(),/\+0\.70/);
+    assert.match(await cards.first().innerText(),/\+3\.50/);
     assert.equal(await cards.last().locator('.coverage ol a').count(),1);
     await p.locator('.face-grid').screenshot({path:'build/live-test/failure.png'});
     mode='ok';
@@ -52,19 +52,22 @@ const server = app.listen(0,'127.0.0.1', async ()=>{
     await p.locator('.retry-analysis button').click();
     await failed.waitFor({state:'detached'});
     assert.deepEqual(requests,['JP']);
-    assert.match(await cards.last().innerText(),/-0\.80/);
-    assert.equal(await p.locator('.difference b').first().innerText(),'1.50');
+    assert.match(await cards.last().innerText(),/-4\.00/);
+    assert.equal(await p.locator('.difference b').first().innerText(),'7.50');
+    assert.deepEqual(await p.locator('.face-meter span').evaluateAll(els=>els.map(e=>e.style.left)),['85%','10%']);
+    assert.match(await cards.first().innerText(),/부정 −5/);
+    assert.match(await cards.last().innerText(),/긍정 \+5/);
     mode='news';
     await visit();
     assert.equal(await cards.first().locator('.failed-portrait').count(),1);
-    assert.match(await cards.last().innerText(),/-0\.80/);
+    assert.match(await cards.last().innerText(),/-4\.00/);
     mode='both';
     await visit();
     assert.equal(await failed.count(),2);
     mode='partial';
     await visit();
     assert.equal(await failed.count(),0);
-    assert.match(await cards.first().innerText(),/\+0\.70/);
+    assert.match(await cards.first().innerText(),/\+3\.50/);
     assert.equal(await cards.first().locator('.coverage details p b').last().textContent(),'분석 실패');
     console.log('PASS normalization, country isolation, retry, both failed, partial articles');
   } finally {

@@ -4,6 +4,12 @@ const MAX_HISTORY_COUNT = 20;
 export const makeCountryPairKey = (a, b) => [a, b].sort().join('-');
 
 function normalizeHistoryItem(item) {
+  // Previous News Expedition entries used the ±1 scale.
+  if (item.toneScale == null && typeof item.mock === 'boolean' &&
+      [item.tone1, item.tone2].every(score => score == null || Math.abs(score) <= 1)) {
+    const convert = value => Number.isFinite(value) ? value * 5 : value;
+    item = {...item, toneScale:5, tone1:convert(item.tone1), tone2:convert(item.tone2)};
+  }
   const countryPairKey = item.countryPairKey || makeCountryPairKey(item.country1, item.country2);
   return {
     ...item,
