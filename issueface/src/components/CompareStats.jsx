@@ -1,48 +1,34 @@
-import React from 'react';
+﻿import React from 'react';
+import {getPressData} from '../utils/pressFreedom';
+import {getToneDistribution} from '../utils/toneDistribution';
 import ToneDistributionCompare from './ToneDistributionCompare';
 import AnalysisReliability from './AnalysisReliability';
 import OverviewRadarCompare from './OverviewRadarCompare';
+import './island.css';
 
-function CompareStats({ result, c1Name, c2Name, c1Code, c2Code }) {
-  const articles1 = result.country1.allArticles || [];
-  const articles2 = result.country2.allArticles || [];
-  const count1 = result.country1.hasData ? (result.country1.articleCount || 0) : 0;
-  const count2 = result.country2.hasData ? (result.country2.articleCount || 0) : 0;
-
-  return (
-    <div className="space-y-4">
-      {(result.country1.hasData || result.country2.hasData) && (
-        <ToneDistributionCompare
-          c1Name={c1Name}
-          c2Name={c2Name}
-          articles1={articles1}
-          articles2={articles2}
-        />
-      )}
-
-      <AnalysisReliability
-        c1Name={c1Name}
-        c2Name={c2Name}
-        c1Code={c1Code}
-        c2Code={c2Code}
-        count1={count1}
-        count2={count2}
-      />
-
-      {result.country1.hasData && result.country2.hasData && (
-        <OverviewRadarCompare
-          c1Name={c1Name}
-          c2Name={c2Name}
-          c1Code={c1Code}
-          c2Code={c2Code}
-          count1={count1}
-          count2={count2}
-          articles1={articles1}
-          articles2={articles2}
-        />
-      )}
+export default function CompareStats({result}) {
+  const countries=[1,2].map((id,index)=>{
+    const key='country'+id;
+    const code=result[key+'Code'];
+    return {
+      code, name:result[key+'Name'], press:getPressData(code),
+      dist:getToneDistribution(result[key].allArticles),
+      ink:index?'#b65313':'#087562',
+      light:index?'#fff0cc':'#dff4e8'
+    };
+  });
+  const total=countries.reduce((n,c)=>n+c.dist.total,0);
+  return <div className="island">
+    <div className="notebook">
+      <header>
+        <div className="summer">ISSUEFACE　/　TRAVEL NOTES</div>
+        <h2>상세 비교 지표</h2>
+        <p>{total ? (process.env.REACT_APP_USE_MOCK==='false'?'기사':'예시 기사')+' '+total+'건으로 두 나라의 보도 경향을 살펴봤어요.' : '이 주제로 수집된 기사가 없어요.'}</p>
+      </header>
+      <ToneDistributionCompare countries={countries}/>
+      <AnalysisReliability countries={countries}/>
+      <OverviewRadarCompare countries={countries}/>
+      <footer>뉴스 탐험　·　언론자유지수는 프로젝트에 저장된 2024년 자료 기준입니다.</footer>
     </div>
-  );
+  </div>;
 }
-
-export default CompareStats;

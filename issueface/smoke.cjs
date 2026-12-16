@@ -59,6 +59,10 @@ const path = require('path');
  await p.waitForURL('**/analysis?*');
  assert.equal(new URL(p.url()).searchParams.get('keyword'),topic);
  await p.locator('.souvenir img').waitFor();
+ assert.equal(await p.locator('.is-pass').count(),2);
+ assert.equal(await p.locator('.island tbody tr').count(),4);
+ await p.locator('.island summary').click();
+ await p.locator('.island details p').first().waitFor();
  await p.waitForFunction(()=>{
    const shapes=document.querySelectorAll('.recharts-radar .recharts-polygon');
    return shapes.length===2 && [...shapes].every(el=>el.getBBox().width>20 && el.getBBox().height>20);

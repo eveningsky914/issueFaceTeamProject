@@ -1,17 +1,15 @@
 import React, {useRef, useState} from 'react';
-import {KR, US, AU, CN, BR, JP, ID, EG, GB} from 'country-flag-icons/react/3x2';
+import {Flag} from './Flag';
+export {Flag} from './Flag';
 import {ArrowUpRight, Plane, X} from 'lucide-react';
 import {buildAnalysisHeroData} from '../utils/analysisHero';
 import {getInteractionImage} from '../utils/interactionImages';
 import CompareStats from './CompareStats';
 
-const flags={KR, US, AU, CN, BR, JP, ID, EG, GB};
+
 const sample=process.env.REACT_APP_USE_MOCK!=='false';
 
-export function Flag({code}){
-  const Icon=flags[code];
-  return <Icon className="news-flag" aria-hidden="true"/>;
-}
+
 
 const memories = {
   positive_positive: ['함께 웃었던 날', 'mint', '두 나라 모두 긍정적이에요'],
@@ -96,11 +94,4 @@ export function Coverage({data}){
   </div>;
 }
 
-export function Metrics({result}){
-  return <section className="metrics">
-    <h2>상세 비교 지표</h2>
-    <p>{sample && '예시 기사로 계산한 결과입니다. '}언론자유지수는 프로젝트에 저장된 2024년 자료이며, 신뢰도는 결과 해석을 돕는 자체 지표입니다.</p>
-    <CompareStats result={result} c1Name={result.country1Name} c2Name={result.country2Name}
-      c1Code={result.country1Code} c2Code={result.country2Code}/>
-  </section>;
-}
+export const Metrics = CompareStats;

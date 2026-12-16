@@ -1,0 +1,59 @@
+﻿.island{position:relative;isolation:isolate;left:50%;transform:translateX(-50%);width:100vw;margin:50px 0 -48px;text-align:left;background:#b8eee0 url('../assets/coast.svg') center top/100% auto no-repeat;color:#103f41;font-size:16px;letter-spacing:-.025em}
+body:has(.island){overflow-x:clip}
+.island:before{content:'';position:absolute;inset:auto 0 0;height:900px;z-index:-1;background:radial-gradient(110% 40% at 60% 100%,#ffdfa3 0 69%,#ffefc1 69.5% 75%,#f6ffea 75.5% 77%,#91dfcd 78% 82%,transparent 82.5%)}
+.notebook{width:min(1080px,94%);margin:auto;padding:0 0 52px}
+.island header{height:clamp(225px,19vw,320px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-left:clamp(65px,calc(220px - 10vw),135px)}
+.island header h2{font-size:43px;font-weight:900;line-height:1.15;letter-spacing:-.065em;margin:8px 0}
+.island header p{font-weight:570;color:#22565c}
+.island .summer{font-size:13px;font-weight:800;letter-spacing:.12em;color:#126c70}
+.island section{position:relative;background:#fffdf6;border:3px solid white;border-radius:26px;box-shadow:0 7px 0 #1077681c;padding:26px 33px 30px}
+.island section+section{margin-top:30px}
+.island section:before{content:'';position:absolute;left:calc(50% - 51px);top:-12px;background:repeating-linear-gradient(65deg,#ffda79cc 0 9px,#ffe393cc 9px 18px);transform:rotate(-4deg);width:102px;height:22px}
+.island section:nth-of-type(2):before{background:repeating-linear-gradient(65deg,#79dbc4cc 0 9px,#9fead4cc 9px 18px);transform:rotate(4deg)}
+.is-title,.island h3,.is-keys,.is-keys span,.is-tip,.is-badge,.is-stats,.is-values>div,.island summary{display:flex;align-items:center;gap:10px}
+.is-title,.is-stats,.is-values>div{justify-content:space-between}
+.is-title{margin:4px 0 24px;flex-wrap:wrap}
+.island h3{font-size:23px;letter-spacing:-.04em;font-weight:790}
+.island h3 span{display:grid;place-items:center;border-radius:50%;background:#096963;color:white;box-shadow:0 0 0 3px #cdece2;font-size:14px;width:36px;height:36px}
+.island small,.island footer{color:#41635e;font-size:14px}
+.is-keys{gap:17px;font-size:14px;font-weight:650}
+.is-keys span{gap:6px}
+.is-dist{display:grid;grid-template-columns:120px 1fr 70px;gap:16px;align-items:center;margin-top:19px}
+.island .news-flag{width:28px}
+.is-dist b{font-size:18px}
+.is-track{display:flex}
+.is-track>div{position:relative;text-align:center;padding:8px 0;font-weight:750;color:white;border-radius:8px;box-shadow:inset 0 0 0 2px #fffdf6;cursor:help}
+.is-track>div:first-child{border-top-left-radius:15px;border-bottom-left-radius:15px}
+.is-track>div:last-child{border-top-right-radius:15px;border-bottom-right-radius:15px}
+.is-track>div:is(:focus,:hover):after{content:attr(data-label);position:absolute;background:#133c38;color:white;padding:6px 12px;border-radius:10px;left:50%;transform:translateX(-50%);bottom:100%;font-size:14px;white-space:nowrap;z-index:1}
+.is-tip{background:#fff0c9;color:#704c22;border-radius:12px;margin-top:20px;padding:13px 17px;font-weight:600}
+.is-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:18px}
+.is-pass{background:radial-gradient(ellipse at 93% -20%,#fff6 0 31%,transparent 31.3%),var(--light);border:1px solid #18383110;padding:15px 23px 20px;position:relative;border-radius:20px;overflow:hidden}
+.is-pass:before,.is-pass:after{content:'';width:24px;height:24px;position:absolute;background:#fffdf6;border-radius:100%;bottom:51px;left:-12px}
+.is-pass:after{left:auto;right:-12px}
+.is-badge .portrait{width:68px;height:71px;object-fit:contain;background:#fff9ed;border:4px solid white;border-bottom:10px solid white;transform:rotate(-7deg);box-shadow:0 2px 5px #193d3226;margin-right:4px}
+.is-badge b{font-size:21px}
+.is-badge span{margin-left:auto;font-size:13px;font-weight:750;border:1.5px solid currentColor;color:var(--ink);border-radius:7px;transform:rotate(5deg);padding:5px 12px}
+.is-stats{margin:14px 0 20px;gap:20px}
+.is-gauge{background:conic-gradient(var(--ink) var(--arc),#fff9 0);border-radius:50%;padding:12px;box-shadow:0 3px 0 #14383812;flex:none}
+.is-gauge div{background:#fffef5;width:110px;height:110px;border-radius:50%;display:grid;place-content:center;text-align:center}
+.is-gauge b{font-size:43px;line-height:1.08;color:var(--ink);font-weight:850}
+.is-gauge small{font-weight:650;font-size:13px}
+.is-values{flex:1;font-size:15px}.is-values b{font-size:19px}.is-values small{display:block;margin-bottom:10px}
+.is-values .is-steps{gap:4px;margin-top:6px}.is-steps span{height:8px;border-radius:5px;flex:1}
+.is-pass p{font-size:15px;border-top:2px dashed #5c714d52;padding-top:14px;color:#284b43}
+.island summary{cursor:pointer;color:#066557;font-weight:650;width:fit-content}
+.island summary:after{content:'＋'}.island details[open] summary:after{content:'−'}.island details p{margin:12px 0}
+.is-bottom{display:grid;grid-template-columns:44% 1fr;gap:22px;align-items:center}
+.is-plot{position:relative;min-width:0;background:repeating-linear-gradient(#a8cdb944 0 1px,transparent 1px 25px),repeating-linear-gradient(90deg,#a8cdb944 0 1px,transparent 1px 25px);border-radius:18px}
+.is-plot:has(.recharts-wrapper):before{content:'';width:222px;height:222px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:repeating-conic-gradient(#7cafa1 0 1deg,transparent 1deg 5deg);mask:radial-gradient(transparent 66%,black 67%)}
+.island table{width:100%;border-collapse:collapse;text-align:right;margin-bottom:10px}
+.island th,.island td{padding:13px 7px;border-bottom:1px solid #e2eee8}
+.island th{font-size:15px;font-weight:600}
+.island th:first-child{text-align:left}
+.island th .news-flag{width:21px;margin-right:6px}
+.island td{font-size:17px;font-weight:700}.island td:last-child{color:#52716c;font-size:15px}
+.is-line{width:22px;border-top:3px solid}.is-keys span:nth-child(2) .is-line{border-top-style:dashed}
+.island footer{text-align:center;padding-top:30px}
+@media(max-width:1100px){.island{background-size:1200px auto}.island header{padding-left:14%}.is-cards,.is-bottom{grid-template-columns:1fr}}
+@media(max-width:720px){.island section{padding:20px 12px}.island header{padding-left:4%}.island header p{background:#fff9;padding:6px;border-radius:8px}.is-dist{grid-template-columns:90px 1fr;gap:4px}.is-dist small{grid-column:1}.is-track{font-size:12px}.is-stats,.is-badge{flex-wrap:wrap}.island th,.island td{font-size:13px;padding:10px 3px}.is-pass{padding:16px}.is-values{min-width:155px}.island h3{font-size:19px}}
