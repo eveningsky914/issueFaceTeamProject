@@ -66,3 +66,9 @@
 .photo-zoom button{padding:14px 6px 4px;width:100%;font-weight:700}
 @media(max-width:950px){.boarding,.boarding.no-photo{grid-template-columns:1fr}.itinerary{padding:24px}.souvenir{max-width:310px}.difference{border-left:none;border-top:2px dashed #59847a70;display:grid;grid-template-columns:1fr 1fr;gap:10px}.difference:before,.difference:after,.pass-barcode{display:none}.difference>b{font-size:26px;margin:0}.difference>span{margin:0}.difference .pass-label{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.souvenir{transition:none}}
+
+.failed-portrait{width:46%;display:grid;justify-items:center;gap:12px;color:#884717;font-size:28px}
+.retry-analysis{margin-top:18px;font-size:16px;line-height:1.5;font-weight:600}
+.retry-analysis button{display:flex;align-items:center;gap:8px;margin-top:14px;background:#104746;color:white;border-radius:30px;padding:10px 19px;font-size:15px;font-weight:700}
+.retry-analysis button:disabled{opacity:.6}
+.failure-note{padding:12px 16px;background:#f6f3ed;border-radius:12px;color:#615849}

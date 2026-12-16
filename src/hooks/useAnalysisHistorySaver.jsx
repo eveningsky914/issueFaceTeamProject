@@ -5,7 +5,7 @@ function useAnalysisHistorySaver(result, loading) {
   const savedHistoryId = useRef(null);
 
   useEffect(() => {
-    if (!result || loading) return;
+    if (!result || loading || result.country1.failure || result.country2.failure) return;
 
     const countryPairKey = makeCountryPairKey(result.country1Code, result.country2Code);
     const id = `${countryPairKey}-${result.topic}`;

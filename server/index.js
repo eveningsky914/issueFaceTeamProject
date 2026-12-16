@@ -241,7 +241,7 @@ async function fetchNewsForCountry({
   const languageLog = language || '(none)';
   console.log('[Currents try ' + tryNumber + '] page=' + pageNumber + ' country=' + countryLog + ' language=' + languageLog + ' keywords="' + keywords + '"');
 
-  const response = await fetch(url);
+  const response = await fetch(url, {signal: AbortSignal.timeout(15000)});
   if (!response.ok) {
     throw new Error('Currents API failed: ' + response.status);
   }
@@ -351,6 +351,7 @@ async function requestGoogleSentiment({ text, language }) {
   };
 
   const response = await fetch(GOOGLE_NL_URL, {
+    signal: AbortSignal.timeout(15000),
     method: 'POST',
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
@@ -384,6 +385,7 @@ async function analyzeSentiment({ text, language }) {
 
 function normalizeSentiment(data) {
   const documentSentiment = data.documentSentiment || {};
+  if (!Number.isFinite(documentSentiment.score)) throw new Error("Missing sentiment score");
   return {
     score: Number(documentSentiment.score) || 0,
     magnitude: Number(documentSentiment.magnitude) || 0,
@@ -411,11 +413,10 @@ async function analyzeArticle(article, language) {
       sentenceSentiments: sentiment.sentenceSentiments,
     };
   } catch (error) {
-    console.warn(`Google sentiment fallback for article: ${error.message}`);
     return {
       ...article,
-      toneScore: 0,
-      toneLabel: getToneLabel(0),
+      toneScore: null,
+      toneLabel: null,
       sentenceSentiments: [],
     };
   }
@@ -474,8 +475,10 @@ async function analyzeCountry({ countryCode, keyword, topicId }) {
   const country = COUNTRIES[countryCode];
   const { articles, searchKeyword, searchAttempts, fallbackUsed } = await fetchNewsWithFallbacks({ country, keyword, topicId });
   const analyzedArticles = await Promise.all(articles.map((article) => analyzeArticle(article, country.language)));
-  const toneScore = analyzedArticles.length
-    ? Number((analyzedArticles.reduce((sum, article) => sum + article.toneScore, 0) / analyzedArticles.length).toFixed(2))
+  const scored = analyzedArticles.filter(article => Number.isFinite(article.toneScore));
+  const failure = analyzedArticles.length && !scored.length ? "sentiment" : null;
+  const toneScore = scored.length
+    ? Number((scored.reduce((sum, article) => sum + article.toneScore, 0) / scored.length).toFixed(2))
     : 0;
   const magnitude = Number(analyzedArticles.reduce((sum, article) => sum + Math.abs(article.toneScore), 0).toFixed(2));
 
@@ -488,14 +491,15 @@ async function analyzeCountry({ countryCode, keyword, topicId }) {
     searchKeyword,
     searchAttempts,
     fallbackUsed,
-    toneScore,
+    failure,
+    toneScore: failure ? null : toneScore,
     toneMagnitude: magnitude,
     magnitude,
-    toneLabel: getToneLabel(toneScore),
+    toneLabel: failure ? null : getToneLabel(toneScore),
     articleCount: analyzedArticles.length,
     articles: analyzedArticles,
     topKeywords: extractTopKeywords(analyzedArticles, searchKeyword),
-    toneDistribution: calculateToneDistribution(analyzedArticles),
+    toneDistribution: calculateToneDistribution(scored),
     sentenceSentiments: analyzedArticles.flatMap((article) => article.sentenceSentiments || []),
   };
 }
@@ -519,17 +523,21 @@ app.post('/api/analyze', async (req, res) => {
     return;
   }
 
-  try {
-    const [result1, result2] = await Promise.all([
-      analyzeCountry({ countryCode: country1, keyword, topicId }),
-      analyzeCountry({ countryCode: country2, keyword, topicId }),
-    ]);
-
-    res.json({ ok: true, keyword, topicId, country1: result1, country2: result2 });
-  } catch (error) {
-    console.error('Analysis failed:', error);
-    res.status(500).json({ ok: false, message: 'Failed to analyze news.', detail: error.message });
+  const only = req.body.only;
+  if (only !== undefined && ![country1, country2].includes(only)) {
+    return res.status(400).json({ok:false, message:'Invalid retry country'});
   }
+  async function run(code) {
+    if (only && only !== code) return undefined;
+    try {
+      return await analyzeCountry({countryCode:code, keyword, topicId});
+    } catch {
+      return {code, failure:'news', articles:[], toneScore:null};
+    }
+  }
+  const [first, second] = await Promise.all([run(country1), run(country2)]);
+  res.json({ok:true, keyword, topicId, country1:first, country2:second});
+
 });
 
 if (require.main === module) {

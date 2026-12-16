@@ -27,16 +27,16 @@ export default function ToneDistributionCompare({countries}) {
       <div className="is-keys">{tones.map(([key,label,color,Icon])=>
         <span key={key}><Icon size={21} color={color}/>{label}</span>)}</div>
     </div>
-    {countries.map(({code,name,dist})=><div className="is-dist" key={code}>
+    {countries.map(({code,name,dist,failure})=><div className="is-dist" key={code}>
       <b><Flag code={code}/>{name}</b>
       {dist.total ? <div className="is-track">{tones.map(([key,label,color])=>{
         const pct=Number(dist[key+'Pct'].toFixed(1));
         const text=label+' '+dist[key]+'건 · '+pct+'%';
         return dist[key]>0 ? <div key={key} tabIndex={0} aria-label={text} data-label={text}
           style={{width:dist[key+'Pct']+'%',background:color}}>{pct>=11?pct+'%':''}</div>:null;
-      })}</div> : <p>기사 없음</p>}
-      <small>기사 {dist.total}건</small>
+      })}</div> : <p>{failure?'분석 실패':'기사 없음'}</p>}
+      {!failure && <small>기사 {dist.total}건</small>}
     </div>)}
-    <div className="is-tip"><Compass size={22}/>{describe(countries)}</div>
+    <div className="is-tip"><Compass size={22}/>{countries.some(c=>c.failure)?'감정 분석에 성공한 기사만 표시합니다.':describe(countries)}</div>
   </section>;
 }

@@ -33,7 +33,7 @@ function Pass({country}) {
 export default function AnalysisReliability({countries}){
   return <section>
     <div className="is-title"><h3><span>02</span>국가별 분석 신뢰도</h3><small>기사 수와 언론자유지수를 반영한 자체 지표예요.</small></div>
-    <div className="is-cards">{countries.map(c=><Pass key={c.code} country={c}/>)}</div>
+    <div className="is-cards">{countries.map(c=>c.failure?<div key={c.code} className="failure-note">{c.name} · 분석 실패로 신뢰도를 계산할 수 없어요.</div>:<Pass key={c.code} country={c}/>)}</div>
     <details><summary>신뢰도는 어떻게 계산하나요?</summary>
       <p>기사 수를 목표 10건으로 나눈 값(최대 1)과 언론자유지수를 100으로 나눈 값을 사용해요. 기사의 사실 여부를 판정하는 점수는 아니에요.</p>
       <b>100 × 기사 수 비율<sup>0.7</sup> × 언론자유 점수 비율<sup>0.3</sup></b>

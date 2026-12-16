@@ -1,49 +1,41 @@
-import { useState } from 'react';
-import { analyzeNews } from '../services/newsAnalysisApi';
-import { adaptAnalysisResponse } from '../utils/analysisResponseAdapter';
+import {useRef, useState} from 'react';
+import {analyzeNews} from '../services/newsAnalysisApi';
+import {adaptAnalysisResponse} from '../utils/analysisResponseAdapter';
 
-function useNewsAnalysis() {
-  const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+export default function useNewsAnalysis() {
+  const [result,setResult] = useState(null);
+  const [loading,setLoading] = useState(false);
+  const [error,setError] = useState(null);
+  const [retrying,setRetrying] = useState(null);
+  const current = useRef(null);
 
-  const analyze = async ({
-    country1,
-    country2,
-    country1Name,
-    country2Name,
-    topic,
-    topicId = '',
-  }) => {
-    setLoading(true);
+  async function analyze(request, only) {
+    const {country1,country2,topic,topicId} = request;
+    const state = {request, raw: only ? current.current.raw : {}};
+    current.current = state;
     setError(null);
-    setResult(null);
-
-    const request = {
-      country1,
-      country2,
-      country1Name,
-      country2Name,
-      topic,
-    };
-
+    setRetrying(only || null);
+    setLoading(true);
+    if (!only) setResult(null);
     try {
-      const apiResult = await analyzeNews({
-        country1,
-        country2,
-        keyword: topic,
-        topicId: topicId || '',
-      });
-      setResult(adaptAnalysisResponse(apiResult, request));
+      const response = await analyzeNews({country1,country2,keyword:topic,topicId:topicId || '',only});
+      if (current.current !== state) return;
+      for (const key of ['country1','country2']) {
+        if (!only || request[key] === only) {
+          const next = response[key];
+          if (!next) throw new Error('국가별 분석 결과가 누락됐어요.');
+          if (!(only && next.failure && state.raw[key]?.articles?.length)) state.raw[key] = next;
+        }
+      }
+      setResult(adaptAnalysisResponse(state.raw,request));
     } catch (err) {
-      console.error('분석 오류:', err);
-      setError(err.message || '뉴스 데이터를 불러오는 데 실패했습니다. 잠시 후 다시 시도해주세요.');
+      if (current.current === state) setError(only ? '다시 분석하지 못했어요. 잠시 후 다시 시도해 주세요.' : err.message);
     } finally {
-      setLoading(false);
+      if (current.current === state) {
+        setLoading(false);
+        setRetrying(null);
+      }
     }
-  };
-
-  return { analyze, result, loading, error };
+  }
+  return {result,loading,error,analyze,retrying,retry:code=>analyze(current.current.request,code)};
 }
-
-export default useNewsAnalysis;

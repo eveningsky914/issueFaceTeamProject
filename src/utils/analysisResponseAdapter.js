@@ -39,15 +39,24 @@ function buildComparison(c1, c2, t1, t2, topic, has1, has2) {
   return `"${topic}" 이슈에 대해 ${more} 관련 뉴스가 ${less}보다 ${diff}점 더 긍정적인 논조를 보입니다.`;
 }
 
+function normalizeScore(value) {
+  if (!Number.isFinite(value)) return null;
+  const scale = process.env.REACT_APP_USE_MOCK === 'false' ? 5 : 1;
+  return Math.max(-1, Math.min(1, value / scale));
+}
+
 function adaptCountryResult(apiCountry, fallbackName, topic) {
-  const articles = apiCountry?.articles || [];
-  const tone = Number(apiCountry?.toneScore || 0);
+  const articles = (apiCountry?.articles || []).map(article => ({
+    ...article, toneScore: normalizeScore(article.toneScore)
+  }));
+  const tone = normalizeScore(apiCountry?.toneScore);
+  const failure = apiCountry?.failure || (articles.length && tone === null ? 'sentiment' : null);
   const hasData = articles.length > 0;
   const keyPhrases = extractKeyPhrases(articles);
 
   if (!hasData) {
     return {
-      hasData: false,
+      failure, hasData: false,
       articleCount: 0,
       allArticles: [],
       keyPhrases: [],
@@ -56,23 +65,21 @@ function adaptCountryResult(apiCountry, fallbackName, topic) {
 
   return {
     tone,
-    sentiment: apiCountry?.toneLabel || getSentimentLabel(tone),
+    failure, sentiment: failure ? null : getSentimentLabel(tone),
     keywords: apiCountry?.topKeywords || [],
     keyPhrases,
     frameSummary: buildFrameSummary(fallbackName, keyPhrases),
-    summary: buildSummary(fallbackName, topic, tone, articles.length),
+    summary: failure ? null : buildSummary(fallbackName, topic, tone, articles.length),
     topNews: articles.slice(0, 3).map((article) => ({
       title: article.title,
       url: article.url,
     })),
     articleCount: articles.length,
-    allArticles: articles.map((article) => ({
-      ...article,
-      toneScore: Number(article.toneScore || 0),
+    allArticles: articles,
+    sentenceSentiments: (apiCountry?.sentenceSentiments || []).map(item => ({
+      ...item, score: normalizeScore(item.score)
     })),
-    toneDistribution: apiCountry?.toneDistribution,
-    sentenceSentiments: apiCountry?.sentenceSentiments || [],
-    hasData: true,
+    hasData: !failure,
   };
 }
 
@@ -87,7 +94,7 @@ export function adaptAnalysisResponse(apiResult, request) {
   return {
     country1,
     country2,
-    comparison: buildComparison(request.country1Name, request.country2Name, tone1, tone2, request.topic, has1, has2),
+    comparison: country1.failure || country2.failure ? "분석 실패로 논조를 비교할 수 없어요." : buildComparison(request.country1Name, request.country2Name, tone1, tone2, request.topic, has1, has2),
     comparisonFrameSummary: buildComparisonFrameSummary(
       request.country1Name,
       request.country2Name,

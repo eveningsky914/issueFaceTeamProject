@@ -22,6 +22,7 @@ export function Brief({result,comparison}){
   const [broken,setBroken]=useState(false);
   const dialog=useRef(null);
   const countries=Object.values(hero.countries);
+  const failed=[result.country1,result.country2].map(c=>c.failure);
   const complete=countries.every(country=>country.hasData);
   const [title,color,headline]=memories[hero.interactionType] || ['조금 더 지켜보기로 한 날','sky'];
   const image=complete && !broken && hero.showInteraction && getInteractionImage(hero.normalizedPairKey,hero.interactionType);
@@ -37,7 +38,7 @@ export function Brief({result,comparison}){
             <div><b><Flag code={code}/>{code}</b><span>{name}</span></div>
           </React.Fragment>)}
         </div>
-        <h2>{headline || hero.reactionSummary}</h2>
+        <h2>{failed.some(Boolean)?'분석을 완료하지 못했어요':headline || hero.reactionSummary}</h2>
         <p>{comparison}</p>{complete && !image && <strong>{title}</strong>}
         <div className="pass-time"><span>{sample?'예시 기간':'분석 대상'} · 최근 1개월</span><time dateTime={hero.analyzedAt}>분석 시간 {hero.analyzedAtText}</time></div>
       </div>
@@ -55,7 +56,7 @@ export function Brief({result,comparison}){
         <div className="pass-label">IF　/　{countries.map(c=>c.code).join(' – ')}</div>
         <span>감정 점수 차이</span>
         <b>{complete?Math.abs(hero.diffValue).toFixed(2):'—'}</b>
-        {countries.map(c=><div className="pass-score" key={c.code}>{c.name}<span>{c.hasData?c.toneText:'자료 부족'}</span></div>)}
+        {countries.map((c,i)=><div className="pass-score" key={c.code}>{c.name}<span>{failed[i]?'분석 실패':c.hasData?c.toneText:'자료 부족'}</span></div>)}
         <div className="pass-barcode" aria-hidden="true"/>
       </div>
     </section>
@@ -80,7 +81,8 @@ function Story({article}){
 }
 
 export function Coverage({data}){
-  if(!data.hasData)return <p>관련 기사가 없습니다. 다른 주제로 검색해 보세요.</p>;
+  if(data.failure && !data.articleCount)return null;
+  if(!data.articleCount)return <p>관련 기사가 없습니다. 다른 주제로 검색해 보세요.</p>;
   return <div className="coverage">
     <h2>핵심 보도 표현</h2>
     <div className="phrases">{data.keyPhrases.map(({type,text})=><span key={type+text}><b>{type}</b> {text}</span>)}</div>
@@ -89,7 +91,7 @@ export function Coverage({data}){
     <h2>대표 뉴스 TOP 3</h2>
     <ol>{data.allArticles.slice(0,3).map((article,i)=><li key={i}><Story article={article}/></li>)}</ol>
     <details><summary>기사별 논조 보기 · 전체 {data.articleCount}건</summary>
-      {data.allArticles.map((article,i)=><p key={i}><b>{article.toneScore.toFixed(2)}</b>　<Story article={article}/></p>)}
+      {data.allArticles.map((article,i)=><p key={i}><b>{article.toneScore===null?'분석 실패':article.toneScore.toFixed(2)}</b>　<Story article={article}/></p>)}
     </details>
   </div>;
 }
