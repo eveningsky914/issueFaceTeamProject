@@ -1,6 +1,8 @@
 ﻿import React, {useState,useEffect} from 'react';
 import {Link,useParams,useNavigate} from 'react-router-dom';
 import {ArrowLeft, ArrowRight} from 'lucide-react';
+import {Compass} from 'lucide-react';
+import {readingTips} from '../data/readingTips';
 import Header from '../components/Header';
 import {profiles} from '../data/profiles';
 import {COUNTRY_LABELS as names} from '../data/homeOptions';
@@ -31,10 +33,13 @@ export default function CountryBackground(){
         <p>대표 도시　<b>{profile[0]}</b>　　 통화　<b>{profile[1]}</b></p></div>
         <img key={code} src={getCharacterImage(code,0)} alt={names[code]+' 캐릭터'}/>
       </section>
-      <div className="choices">{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>setTab(i)}>{label}</button>)}</div>
+      <div className="field-notes"><section><div className="choices">{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>setTab(i)}>{label}</button>)}</div>
       <p className="reading" aria-live="polite">{extract?parseByTab(extract,tabs[tab]):profile[tab+2]}</p>
+      </section>
+        <aside><h2><Compass size={21}/>뉴스를 읽을 때</h2><p>{readingTips[code]}</p></aside>
+      </div>
       <h2>다른 나라 알아보기</h2>
-      <div className="others">{Object.keys(names).filter(c=>c!==code).map(c=><Link to={'/country/'+c} key={c}>
+      <div className="others">{Object.keys(names).filter(c=>c!==code).map(c=><Link replace to={'/country/'+c} key={c}>
         <img src={getCharacterImage(c,0)} alt=""/>{names[c]}</Link>)}</div>
     </>:<Link to="/">이슈 비교로 돌아가기 <ArrowRight/></Link>}
   </main></>;

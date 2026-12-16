@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React from 'react';
 import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {ArrowRight,ArrowLeftRight,ArrowUpRight,X,Search,RotateCcw,Compass,MapPin, Waves, Plane, Cloud} from 'lucide-react';
 import Header from '../components/Header';
@@ -6,11 +6,18 @@ import WorldMap from '../components/WorldMap';
 import {COUNTRY_LABELS as names,TOPICS} from '../data/homeOptions';
 
 export default function Home(){
-  const [params]=useSearchParams();
+  const [params,setParams]=useSearchParams();
   const navigate=useNavigate();
-  const [pair,setPair]=useState(()=>[...new Set([params.get('country1'),params.get('country2')].filter(c=>Object.hasOwn(names,c)))]);
-  const [topic,setTopic]=useState(params.get('keyword')||params.get('topic')||'');
-  const choose=c=>setPair(old=>old.includes(c)?old.filter(x=>x!==c):[...old.slice(0,1),c]);
+  const pair = [...new Set(['country1','country2'].map(key=>params.get(key)).filter(c=>Object.hasOwn(names,c)))];
+  const topic = params.get('keyword') || params.get('topic') || '';
+  function update(countries, keyword) {
+    const query = new URLSearchParams();
+    countries.forEach((code,i)=>query.set('country'+(i+1),code));
+    if(keyword) query.set('keyword',keyword);
+    setParams(query,{replace:true});
+  }
+  const setTopic = value=>update(pair,value);
+  const choose = c=>update(pair.includes(c)?pair.filter(x=>x!==c):[...pair.slice(0,1),c],topic);
   function submit(e){
     e.preventDefault();
     if(!topic.trim() || pair.length<2) return;
@@ -27,11 +34,11 @@ export default function Home(){
     <Cloud className="deco d1"/><Cloud className="deco d2"/><Waves className="deco d3"/><Waves className="deco d4"/><Plane className="deco d5"/>
     </div>
     <form className="ticket" onSubmit={submit}>
-      <div className="form-title"><h2>뉴스 탐험</h2><button type="button" onClick={()=>{setPair([]);setTopic('')}}><RotateCcw size={15}/>초기화</button></div>
+      <div className="form-title"><h2>뉴스 탐험</h2><button type="button" onClick={()=>{update([],'')}}><RotateCcw size={15}/>초기화</button></div>
       <h3>비교할 나라 <em>{pair.length} / 2</em></h3>
       <div className="ticket-row">
         {[0,1].map(i=><React.Fragment key={i}>
-          {i===1 && <button type="button" className="swap" disabled={pair.length<2} onClick={()=>setPair([...pair].reverse())} aria-label="두 나라 바꾸기"><ArrowLeftRight size={18}/></button>}
+          {i===1 && <button type="button" className="swap" disabled={pair.length<2} onClick={()=>update([...pair].reverse(),topic)} aria-label="두 나라 바꾸기"><ArrowLeftRight size={18}/></button>}
           <div className={'seat seat'+i}>
             <small>{i===0?'첫 번째 나라':'두 번째 나라'}</small>
             {pair[i]?<div><Link to={'/country/'+pair[i]} title="국가 배경 보기">{names[pair[i]]} <ArrowUpRight size={17}/></Link>

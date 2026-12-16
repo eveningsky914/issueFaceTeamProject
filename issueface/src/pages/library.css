@@ -1,7 +1,7 @@
 ﻿.library {padding-top:24px;padding-bottom:72px}
 .library h1 {font-size:46px;font-weight:850;letter-spacing:-.055em}
-.library p {font-size:18px;line-height:1.7;color:#505972;word-break:keep-all}
-.library strong {font-size:18px;color:#5637dc}
+.library p {font-size:18px;line-height:1.7;color:#345853;word-break:keep-all}
+.library strong {font-size:18px;color:#056758}
 .profile,.record,.book-title,.choices,.others,.guide,.library .go {display:flex;align-items:center}
 .profile {background:linear-gradient(110deg,#e6e0ff,#f4f1ff 52%,#ffe5d2);border-radius:30px;height:260px;justify-content:space-between;padding:0 6%;margin:18px 0 32px;overflow:hidden}
 .profile img {height:100%;object-fit:contain;animation:appear .45s both}
@@ -10,11 +10,11 @@
 .choices button,.library .go {padding:12px 26px;border-radius:16px;background:#f3f5fa;font-size:17px;font-weight:700}
 .choices [aria-pressed=true],.library .go {color:white;background:var(--violet)}
 .library .go {width:fit-content;gap:10px}
-.library .go:hover {background:#482dc2}
+.library .go:hover {background:#05493f}
 .library .reading {padding:24px 30px;background:#f7f8fc;border-radius:18px;margin:18px 0 34px;white-space:pre-line}
 .others {margin-top:14px}
 .others a,.guide section {border-radius:20px;flex:1;background:#f4f6fa;padding:10px;text-align:center;font-weight:650;transition:transform .25s}
-.others a:hover {transform:translateY(-5px);background:#ede9ff;color:var(--violet)}
+.others a:hover {transform:translateY(-5px);background:#dcf5e8;color:var(--violet)}
 .others img {width:85px;height:85px;object-fit:contain;margin:auto}
 .guide {align-items:stretch}
 .guide section {text-align:left;padding:28px;font-weight:400}
@@ -22,15 +22,27 @@
 .guide p,.record p {font-size:16px}
 .book-title {justify-content:space-between}
 .record {margin-top:22px;border:1px solid #e3e6f1;border-radius:24px;padding:24px;gap:14px}
-.record img {width:88px;border-radius:20px;background:#f1edff}
+.record img {width:88px;border-radius:20px;background:#dcf5e8}
 .record img+img {background:#fff0e6}
 .record div {flex:1;min-width:0;overflow-wrap:anywhere}
 .record small,.book-title button,.record button[aria-label] {color:#58627a}
 .record h2 {margin:5px 0}
 .empty {margin:30px auto;display:grid;justify-items:center;gap:25px;background:#f7f8fc;border-radius:24px;padding:90px}
 @media(prefers-reduced-motion:reduce){.library *{animation:none!important;transition:none!important}}
-.library .profile {background:linear-gradient(110deg,#d6effe,#edf7ff 58%,#ffddc5)}
-.library strong {color:#1d4af1}
-.library .others a:hover,.library .reading,.library .guide section {background:#edf7ff}
-.library .go:hover {background:#123abe}
-.library .profile,.library .record{border-radius:24px}
+body:has(.library){background:radial-gradient(ellipse at 38% 30%,#e8fbf7,#a0e3e9);min-height:100vh;display:flow-root}
+.library .profile{background:radial-gradient(circle at 82% 90%,#fff8 0 19%,transparent 19%),linear-gradient(115deg,#fffef8,#ffd993);border:5px solid white;box-shadow:0 7px 0 #00706512}
+.library .field-notes{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin:0 0 30px}
+.field-notes section,.field-notes aside,.guide section,.library .record,.library .others a,.library .empty{background:white;border:0;border-radius:24px;box-shadow:0 6px 0 #00706512}
+.field-notes section,.field-notes aside{padding:24px}
+.field-notes aside{background:#fff7df}
+.field-notes aside h2{color:#85511a;margin-bottom:12px}
+.field-notes aside p{font-size:17px}
+.library .reading{margin:16px 0;padding:20px;background:#fff;border-radius:20px}
+.field-notes .reading{padding:0;margin-bottom:0}
+.choices button:not([aria-pressed=true]){background:#eaf6f2;color:#205e52}
+.library .others a:hover{background:#fff2c9}
+.library .others img{border-radius:50%;background:#fff1d5;margin-bottom:6px}
+.library .record small,.library .book-title button,.library .face-back{color:#215e56}
+.library .go{box-shadow:0 4px 0 #044d41}
+.library :focus-visible,.atlas :focus-visible,.briefing :focus-visible{outline:3px solid #154bb3;outline-offset:3px}
+@media(max-width:1050px){.library .field-notes{grid-template-columns:1fr}.others{flex-wrap:wrap}}

@@ -31,6 +31,29 @@ const path = require('path');
 
  const codes=['BR','JP','KR','US','AU','CN','EG','GB','ID'];
  const pin=code=>p.locator('[data-country="'+code+'"]').first();
+
+ await pin('KR').click(); await pin('US').click();
+ await p.locator('input').fill('기후 변화');
+ await p.locator('a[href="/country/KR"]').click();
+ await click('역사');
+ await p.locator('a[href="/country/JP"]').click();
+ await click('돌아가기');
+ assert.equal(await p.locator('input').inputValue(),'기후 변화');
+ assert.equal(await pin('US').getAttribute('aria-pressed'),'true');
+ await click('초기화');
+ await pin('KR').click();await pin('KR').click();
+ await p.locator('input:visible').first().fill('한 나라');
+ await pin('JP').click();
+ await p.locator('input:visible').first().press('Enter');
+ await p.waitForTimeout(300);
+ assert.equal(new URL(p.url()).pathname,'/');
+ await pin('US').click();
+ await p.locator('input:visible').first().press('Enter');
+ await p.waitForURL('**/analysis?*');
+ assert.equal(new URL(p.url()).searchParams.get('country1'),'JP');
+ await p.locator('a[href^="/country/"]').first().waitFor();
+ await p.evaluate(()=>localStorage.clear());
+ console.log('deselection and incomplete submit passed');
  for(let i=0;i<codes.length;i++){
    await visit('/');
    const a=codes[i],b=codes[(i+1)%codes.length];
@@ -65,10 +88,18 @@ const path = require('path');
  await visit('/history'); await check();
  await click('다시 분석');
  await p.waitForURL('**/analysis?*');
- await p.getByText('기후 변화 & 에너지',{exact:false}).first().first().waitFor();
+ await p.getByText('기후 변화 & 에너지',{exact:false}).first().waitFor();
  await visit('/history');
  await click('삭제');
  await p.getByText('아직 분석 기록이 없어요').waitFor();
+
+ await visit('/analysis?country1=US&country2=US&keyword=test');
+ assert.equal(await p.locator('a[href^="/country/"]').count(),0);
+ await visit('/analysis?country1=XX&country2=KR&keyword=test');
+ assert.equal(await p.locator('a[href^="/country/"]').count(),0);
+ await visit('/analysis?country1=JP&country2=CN&keyword='+'a'.repeat(80));
+ await p.locator('a[href^="/country/"]').first().waitFor();
+ await check();
  assert.deepEqual(errors,[]);
  console.log('PASS desktop, images, history, offline, profiles');
  } finally {await browser.close()}
