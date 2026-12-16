@@ -1,4 +1,9 @@
 const PHRASE_RULES = [
+  {type:'전망',patterns:[/[^.\s]+\s+[^.\s]+\s+수\s+있다는\s+기대/g, /[^.\s]+\s+[^.\s]+\s+것이라는\s+전망/g]},
+  {type:'우려',patterns:[/[^.\s]+\s+[^.\s]+\s+수\s+있다는\s+우려/g, /[^.\s]+\s+우려하는\s+의견/g]},
+  {type:'옹호',patterns:[/[^.\s]+\s+보장해야\s+한다고/g]},
+  {type:'비판',patterns:[/[^.\s]+\s+않다는\s+비판/g]},
+  {type:'갈등',patterns:[/[^.\s]+\s+둘러싼\s+갈등/g]},
   {
     type: '전망',
     patterns: [

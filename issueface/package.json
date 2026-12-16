@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "cors": "^2.8.5",
+    "country-flag-icons": "^1.6.20",
     "d3-scale": "^4.0.2",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

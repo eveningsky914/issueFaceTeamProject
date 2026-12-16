@@ -2,6 +2,7 @@ import React from 'react';
 import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {ArrowRight,ArrowLeftRight,ArrowUpRight,X,Search,RotateCcw,Compass,MapPin, Waves, Plane, Cloud} from 'lucide-react';
 import Header from '../components/Header';
+import MapViewport from '../components/MapViewport';
 import WorldMap from '../components/WorldMap';
 import {COUNTRY_LABELS as names,TOPICS} from '../data/homeOptions';
 
@@ -29,7 +30,7 @@ export default function Home(){
       <div className="atlas-title"><h1>같은 이슈, <em>다른 시선</em></h1>
       <p aria-live="polite">{['지도에서 비교할 두 나라를 선택하세요.','한 나라를 더 선택하세요.','다른 나라를 누르면 두 번째 나라가 바뀌어요.'][pair.length]}</p>
     </div>
-    <WorldMap pair={pair} choose={choose}/>
+    <MapViewport><WorldMap pair={pair} choose={choose}/></MapViewport>
     <div className="legend"><Compass size={26}/> 세계 지도　·　9개국</div>
     <Cloud className="deco d1"/><Cloud className="deco d2"/><Waves className="deco d3"/><Waves className="deco d4"/><Plane className="deco d5"/>
     </div>
@@ -46,7 +47,7 @@ export default function Home(){
           </div>
         </React.Fragment>)}
         </div><h3>궁금한 이슈</h3>
-        <label><Search size={21}/><input value={topic} onChange={e=>setTopic(e.target.value)} maxLength={80} aria-label="이슈" placeholder="어떤 이슈가 궁금하세요?"/></label><div className="topics">{TOPICS.map(t=><button type="button" key={t.id} aria-pressed={topic===t.label} onClick={()=>setTopic(t.label)}>{t.label}</button>)}
+        <label><Search size={21}/><input value={topic} onChange={e=>setTopic(e.target.value)} aria-label="이슈" placeholder="어떤 이슈가 궁금하세요?"/></label><div className="topics">{TOPICS.map(t=><button type="button" key={t.id} aria-pressed={topic===t.label} onClick={()=>setTopic(t.label)}>{t.label}</button>)}
         </div><button className="fly" disabled={!topic.trim()||pair.length<2}>비교 분석하기 <ArrowRight size={20}/></button></form>
   </main></>;
 }

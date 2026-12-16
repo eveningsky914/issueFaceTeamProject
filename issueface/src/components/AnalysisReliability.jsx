@@ -68,7 +68,7 @@ function AnalysisReliability({ c1Name, c2Name, c1Code, c2Code, count1, count2 })
               <div className="bg-parchment border border-border rounded-sm p-3">
                 <p className="section-label mb-1">수집 기사 수</p>
                 <p className="font-mono text-xl font-bold text-ink">{metric.count}건</p>
-                <p className="font-body text-xs text-muted mt-1">목표 {targetCount}건</p>
+                <p className="font-body text-xs text-muted mt-1">목표 {targetCount}건 · {Math.round(metric.count/targetCount*100)}%</p>
               </div>
             </div>
           </div>

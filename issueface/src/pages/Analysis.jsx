@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
 import {ArrowLeft, ArrowUpRight} from 'lucide-react';
+import {Brief, Coverage, Flag, Metrics} from '../components/NewsReport';
 import Header from '../components/Header';
 import useNewsAnalysis from '../hooks/useNewsAnalysis';
 import useAnalysisHistorySaver from '../hooks/useAnalysisHistorySaver';
@@ -42,7 +43,7 @@ export default function Analysis(){
   const country1 = params.get('country1');
   const country2 = params.get('country2');
   const topic = (params.get('keyword') || params.get('topic') || '').trim();
-  const valid = [country1,country2].every(code => Object.keys(names).includes(code)) && topic.length > 0 && topic.length <= 80 && country1 !== country2;
+  const valid = [country1,country2].every(code => Object.keys(names).includes(code)) && topic.length > 0 && country1 !== country2;
   useEffect(()=>{
     if(!valid || last.current===params.toString()) return;
     last.current=params.toString();
@@ -53,7 +54,7 @@ export default function Analysis(){
     <Link className="face-back" to={valid ? '/?'+params : '/'}><ArrowLeft size={17}/> 다시 비교하기</Link>
     {!valid ? '나라와 이슈를 다시 선택해 주세요.' : error || (!result ? '분석 중…' :
     <div className="face-result">
-      <strong>뉴스 탐험 결과</strong><h1>{topic}</h1><div className="face-note">{comparison(result)}</div>
+      <Brief key={result.analyzedAt} result={result} comparison={comparison(result)}/>
       <div className="face-grid">
         {[country1,country2].map((code,i)=>{
           const data=result['country'+(i+1)];
@@ -61,7 +62,7 @@ export default function Analysis(){
           return <section key={code} className={'face-card '+(score<0?'cool':'warm')}>
             <div className="face-banner">
               <img src={getCharacterImage(code,score)} alt=""/>
-              <div><h3>{names[code]}</h3><Link to={'/country/'+code}>국가 배경 보기 <ArrowUpRight size={16}/></Link>
+              <div><h3><Flag code={code}/>{names[code]}</h3><Link to={'/country/'+code}>국가 배경 보기 <ArrowUpRight size={16}/></Link>
               <h2>{data.sentiment || '자료 부족'}</h2>
               {data.hasData ? <Score value={score}/> : <b>—</b>}</div>
             </div>
@@ -69,14 +70,13 @@ export default function Analysis(){
               <h2>보도 논조 <small>기사 {data.articleCount}건</small></h2>
               <div className="face-meter">{data.hasData && <span style={{left:(score+1)*50+'%'}}/>}</div>
               <div className="face-scale"><span>부정 −1</span><span>중립 0</span><span>긍정 +1</span></div>
-              <details><summary>기사별 논조 보기</summary>
-                {data.allArticles.map((a,j)=><p key={j}><b>{a.toneScore.toFixed(2)}</b>　{a.url?<a href={a.url}>{a.title}</a>:a.title}</p>)}
-              </details>
+              <Coverage data={data}/>
             </article>
           </section>
         })}
       </div>
 
+      <Metrics result={result}/>
     </div>)}
   </main></>;
 }

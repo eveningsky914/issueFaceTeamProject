@@ -16,7 +16,7 @@ function ToneDistributionCompare({ c1Name, c2Name, articles1, articles2 }) {
             {name}
           </p>
           <p className="font-mono text-xs text-muted shrink-0">
-            총 <span className="font-bold text-ink">{data.total}</span>개 문장
+            총 <span className="font-bold text-ink">{data.total}</span>건의 기사
           </p>
         </div>
 

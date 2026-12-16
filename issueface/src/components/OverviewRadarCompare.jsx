@@ -3,6 +3,7 @@ import {
   RadarChart,
   Radar,
   PolarGrid,
+  PolarRadiusAxis,
   PolarAngleAxis,
   ResponsiveContainer,
   Tooltip,
@@ -45,14 +46,16 @@ function OverviewRadarCompare({ c1Name, c2Name, c1Code, c2Code, count1, count2, 
   return (
     <div className="card p-5">
       <p className="section-label mb-2">종합 지표 비교</p>
-      <ResponsiveContainer width="100%" height={220}>
+      <p>기사 수는 더 많은 쪽을 100으로 환산했습니다.</p>
+      <ResponsiveContainer width="100%" height={300}>
         <RadarChart data={data}>
+          <PolarRadiusAxis domain={[0,100]} tick={false} axisLine={false}/>
           <PolarGrid stroke="#d4cfc5" />
-          <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fontFamily: 'DM Sans', fill: '#8a8070' }} />
-          <Radar name={c1Name} dataKey={c1Name} stroke="#c1440e" fill="#c1440e" fillOpacity={0.25} />
-          <Radar name={c2Name} dataKey={c2Name} stroke="#1a2744" fill="#1a2744" fillOpacity={0.25} />
-          <Legend wrapperStyle={{ fontSize: 11, fontFamily: 'DM Sans' }} />
-          <Tooltip contentStyle={{ background: '#f5f0e8', border: '1px solid #d4cfc5', fontSize: 11 }} />
+          <PolarAngleAxis dataKey="subject" tick={{ fontSize: 14, fontFamily: 'DM Sans', fill: '#8a8070' }} />
+          <Radar isAnimationActive={false} strokeWidth={2} dot={{r:3}} name={c1Name} dataKey={c1Name} stroke="#c1440e" fill="#c1440e" fillOpacity={0.25} />
+          <Radar isAnimationActive={false} strokeWidth={2} dot={{r:3}} name={c2Name} dataKey={c2Name} stroke="#1a2744" fill="#1a2744" fillOpacity={0.25} />
+          <Legend wrapperStyle={{ fontSize: 14, fontFamily: 'DM Sans' }} />
+          <Tooltip contentStyle={{ background: '#f5f0e8', border: '1px solid #d4cfc5', fontSize: 14 }} />
         </RadarChart>
       </ResponsiveContainer>
     </div>
